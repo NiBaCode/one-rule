@@ -4,6 +4,7 @@ One CSS rule at a time, from the One rule series on [@thenotorious.rgb](https://
 
 **Open it:** https://nibacode.github.io/one-rule/
 
+- [Premium button](https://nibacode.github.io/one-rule/premium-button/): 4 `box-shadow`s, 2 of them are light, editable live
 - [3D ring of cards](https://nibacode.github.io/one-rule/carousel-3d/): `transform-style: preserve-3d`, `sibling-index()`, `sibling-count()`
 
 Free for your own and your clients' projects. Please don't resell it as it is: see [LICENSE](LICENSE).

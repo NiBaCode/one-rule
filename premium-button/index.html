@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premium button · One rule</title>
+<meta name="description" content="A button with four box-shadows, two of them are light. Live demo, edit the code, copy it. By The Notorious RGB.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: @thenotorious.rgb, a designer showing one trick, calm and exact.
+   IDEA: the reel's stage — white paper under a soft window shadow, the code on a dark card beside it.
+   PICTURE: the real, pressable button, large; its CSS is editable and drives it live.
+   COLOUR and TYPE: white, Void #090A0C, Film Yellow #FFB000, the button's own blue; Space Grotesk, Instrument Serif italic for the yellow tag.
+   LAYOUT: stage left, code right on wide screens; stacked below 860px. */
+:root{color-scheme:light;--bg:#FFFFFF;--ink:#1E1E1E;--muted:#6b665d;--card:#090A0C;--yel:#FFB000;--line:#e6e1d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+/* ombra «ethereal» del reel: pieghe morbide sfocate in multiply, luce calda dall'alto a destra, grana leggera */
+.shade{position:fixed;inset:0;pointer-events:none;z-index:0}
+.shade svg{position:absolute;left:-10%;top:-10%;width:120%;height:120%;mix-blend-mode:multiply;opacity:.15;will-change:transform;animation:drift 18s ease-in-out infinite alternate}
+.shade::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 45% at 78% 12%,rgba(255,214,170,.35),transparent 70%);mix-blend-mode:soft-light}
+@keyframes drift{from{transform:translate(-2%,-1%)}to{transform:translate(2%,1.5%)}}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-size:15px;margin-bottom:18px}
+.back:hover{color:var(--ink)}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.tag{display:inline-block;background:var(--yel);color:#090A0C;font:italic 1.15em/1 "Instrument Serif",serif;padding:.08em .32em .16em;border-radius:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:32px;align-items:stretch}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{min-height:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px 12px}
+#btn{font:700 26px/1 "Space Grotesk",sans-serif;color:#fff;border:0;cursor:pointer;padding:30px 52px;letter-spacing:-.01em}
+#btn:focus-visible{outline:3px solid var(--yel);outline-offset:4px}
+.flat{font:700 20px/1 "Space Grotesk",sans-serif;color:#fff;border:0;padding:22px 38px;border-radius:24px;background:#2447FF;box-shadow:0 2px 4px rgb(9 10 12/.3)}
+.lbl{font-size:13px;color:var(--muted);margin-top:-16px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.toggles button{font:500 14px/1 "Space Grotesk",sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #d9d3c7;background:#fff;color:#1E1E1E;cursor:pointer}
+.toggles button[aria-pressed=false]{background:transparent;color:#8a8478;text-decoration:line-through}
+.toggles button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.code{background:var(--card);color:#e8e6e1;border-radius:28px;padding:20px 20px 22px;display:flex;flex-direction:column;box-shadow:0 30px 80px rgb(9 10 12/.22)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.bar span{font-size:14px;color:#a7a39a}
+.acts{display:flex;gap:8px}
+.acts button{font:600 14px/1 "Space Grotesk",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer}
+.copy{background:var(--yel);color:#090A0C}.reset{background:#24262b;color:#e8e6e1}
+.acts button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+textarea{flex:1;min-height:420px;width:100%;resize:vertical;border:1px solid #24262b;border-radius:16px;background:#0f1013;color:#e8e6e1;padding:16px;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;tab-size:2;white-space:pre;overflow:auto}
+textarea:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+.hint{font-size:13px;color:#a7a39a;margin:10px 2px 0}
+.err{color:#ff8a8a}
+ol{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:860px){ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){ol{grid-template-columns:minmax(0,1fr)}}
+ol li{border-top:2px solid var(--ink);padding-top:10px}
+ol b{display:block;font-size:17px;margin-bottom:2px}
+ol span{color:var(--muted);font-size:15px}
+footer{margin-top:36px;color:var(--muted);font-size:14px}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){.shade svg{animation:none}}
+</style>
+<style id="live"></style>
+</head>
+<body>
+<div class="shade" aria-hidden="true">
+  <svg viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+    <defs><filter id="eth" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0016 0.0042" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="280" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="30"/></filter></defs>
+    <g filter="url(#eth)" transform="rotate(-28 540 960)" fill="#3a352d">
+      <rect x="-600" y="-300" width="2400" height="120" rx="60"/><rect x="-600" y="80" width="2400" height="180" rx="60"/>
+      <rect x="-600" y="460" width="2400" height="240" rx="60"/><rect x="-600" y="840" width="2400" height="120" rx="60"/>
+      <rect x="-600" y="1220" width="2400" height="180" rx="60"/><rect x="-600" y="1600" width="2400" height="240" rx="60"/>
+    </g>
+  </svg>
+</div>
+
+<div class="wrap">
+  <a class="back" href="../">← One rule</a>
+  <header>
+    <h1>This button has four shadows. <span class="tag">Two of them are light.</span></h1>
+    <p>Same color, same radius as a flat button. Switch each shadow off to see what it does, press the button to see the light flip inside, or edit the code: the button changes as you type.</p>
+  </header>
+
+  <div class="grid">
+    <section class="stage" aria-label="Live button">
+      <button class="flat" type="button" tabindex="-1" aria-hidden="true">Get started →</button>
+      <div class="lbl">1 shadow</div>
+      <button class="btn" id="btn" type="button">Get started →</button>
+      <div class="lbl">4 shadows · press me</div>
+      <div class="toggles" id="tg" role="group" aria-label="Turn shadows on or off"></div>
+    </section>
+
+    <section class="code" aria-label="CSS">
+      <div class="bar"><span>button.css · editable</span>
+        <div class="acts"><button class="reset" id="reset" type="button">Reset</button><button class="copy" id="copy" type="button">Copy CSS</button></div></div>
+      <label for="ed" class="hint" style="margin:0 2px 8px">Change a color, a radius or a shadow and watch the button.</label>
+      <textarea id="ed" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <p class="hint" id="msg">The live demo applies exactly this code to the button on the left.</p>
+    </section>
+  </div>
+
+  <ol id="list"></ol>
+
+  <footer>From the reel by The Notorious RGB, instagram.com/thenotorious.rgb · <a href="https://www.instagram.com/thenotorious.rgb/">Follow for one UI trick every week</a></footer>
+</div>
+
+<script>
+{
+  const S = [
+    { css: "inset 0 2px 0 rgb(255 255 255 / .45)", name: "Top highlight", why: "A thin line of light on the top edge." },
+    { css: "inset 0 -3px 0 rgb(9 10 12 / .3)", name: "Dark line, inside bottom", why: "The bottom edge turns away from the light." },
+    { css: "0 2px 3px rgb(9 10 12 / .45)", name: "Tiny shadow on the page", why: "Where the button touches the surface." },
+    { css: "0 12px 32px rgb(36 71 255 / .45)", name: "Soft blue glow", why: "A wide shadow in the button's own color." }
+  ];
+  const on = [true, true, true, true];
+  const ed = document.getElementById("ed"), live = document.getElementById("live"), tg = document.getElementById("tg"), msg = document.getElementById("msg");
+  const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const build = () => {
+    const act = S.map((s, i) => on[i] ? `    ${s.css}` : null).filter(Boolean);
+    return `.btn {\n  background: linear-gradient(#4A66FF, #2447FF);\n  border-radius: 24px;\n  box-shadow:${act.length ? "\n" + act.join(",\n") : " none"};\n  transition: translate .1s, box-shadow .1s;\n}\n\n.btn:active {\n  background: linear-gradient(#2447FF, #4A66FF);\n  box-shadow: inset 0 3px 6px rgb(9 10 12 / .4);\n  translate: 0 2px;\n}\n`;
+  };
+  // applica il codice scritto al bottone vero: solo le regole .btn, limitate a #btn
+  const apply = () => {
+    const src = ed.value.replace(/<\/?style/gi, "");
+    const scoped = src.replace(/\.btn\b/g, ".stage #btn");
+    live.textContent = scoped;
+    const ok = (src.match(/{/g) || []).length === (src.match(/}/g) || []).length;
+    msg.textContent = ok ? "The live demo applies exactly this code to the button on the left." : "A { or } is missing: the button keeps the last valid rule.";
+    msg.className = ok ? "hint" : "hint err";
+  };
+  const renderTg = () => { tg.innerHTML = S.map((s, i) => `<button type="button" data-i="${i}" aria-pressed="${on[i]}">${i + 1} · ${esc(s.name)}</button>`).join(""); };
+
+  document.getElementById("list").innerHTML = S.map((s, i) => `<li><b>${i + 1}/4 · ${esc(s.name)}</b><span>${esc(s.why)}</span></li>`).join("");
+
+  tg.addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if (!b) return;
+    const i = +b.dataset.i; on[i] = !on[i];
+    ed.value = build(); apply(); renderTg();
+    tg.querySelector(`[data-i="${i}"]`).focus();
+  });
+  ed.addEventListener("input", apply);
+  ed.addEventListener("keydown", e => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const p = ed.selectionStart; ed.setRangeText("  ", p, ed.selectionEnd, "end"); apply(); } });
+  document.getElementById("reset").addEventListener("click", () => { on.fill(true); ed.value = build(); apply(); renderTg(); });
+
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(ed.value); copy.textContent = "Copied"; }
+    catch { ed.select(); copy.textContent = "Press Ctrl+C"; }
+    setTimeout(() => copy.textContent = "Copy CSS", 1600);
+  });
+
+  ed.value = build(); apply(); renderTg();
+}
+</script>
+</body>
+</html>
