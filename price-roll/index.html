@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A pricing toggle whose digits roll, in pure CSS · One rule · The Notorious RGB</title>
+<meta name="description" content="Most pricing toggles just swap the numbers. Make every digit a column, show it through a one-digit window and let :has() roll it. Zero JavaScript. Copy the code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --void: #090A0C; --panel: #15161A; --line: #2B2C32; --bone: #EEE9DF; --silver: #A3A3A3; --yellow: #FFB000; }
+  * { box-sizing: border-box; }
+  html { background: var(--void); color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; color: var(--bone); background: var(--void); font: 400 17px/1.5 "Space Grotesk", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 36px 20px 0; }
+  .kicker { margin: 0 0 6px; color: var(--yellow); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(38px, 10vw, 60px); line-height: 1.02; letter-spacing: -0.02em; }
+  .lead { margin: 10px 0 0; color: var(--silver); font-size: 19px; }
+  main > h2 { margin: 48px 0 14px; font-size: 26px; letter-spacing: -0.01em; }
+  .stage { display: grid; gap: 40px; justify-items: center; padding: 48px 20px; border-radius: 28px; margin-top: 28px; background: #EEE9DF; }
+  @media (min-width: 680px) { .stage { grid-template-columns: 1fr 1fr; } }
+  .stage figure { margin: 0; display: grid; gap: 14px; justify-items: center; }
+  .stage figcaption { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #6b6b70; font-weight: 500; }
+  pre { margin: 0 0 16px; padding: 20px; border-radius: 18px; background: var(--panel); overflow-x: auto; font: 400 14.5px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; }
+  ol { padding-left: 22px; color: var(--silver); } ol li { margin-bottom: 8px; } ol strong, ol code { color: var(--bone); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
+  footer { max-width: 760px; margin: 56px auto 0; padding: 24px 20px 40px; border-top: 1px solid var(--line); color: var(--silver); font-size: 15px; }
+  footer a { color: var(--yellow); }
+
+  /* the demo card: same for both versions */
+  .pricing { width: 290px; padding: 22px; border-radius: 22px; background: #FBF9F5; color: #16171B; box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 12px 32px rgb(0 0 0 / .08); }
+  .pricing .tier { display: flex; justify-content: space-between; align-items: center; margin: 0 0 14px; font-size: 13px; font-weight: 500; letter-spacing: .14em; }
+  .pricing .tier em { font-style: normal; font-size: 11px; letter-spacing: .06em; padding: 3px 8px; border-radius: 99px; border: 1px solid #c9c4ba; color: #6b6b70; }
+  .billing { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 4px; border: 0; border-radius: 99px; background: #ECE8E0; }
+  .billing legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .billing label { position: relative; padding: 8px 0; border-radius: 99px; text-align: center; font-size: 15px; font-weight: 500; cursor: pointer; }
+  .billing input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .billing label:has(input:checked) { background: #090A0C; color: #EEE9DF; }
+  .billing label:has(input:focus-visible) { outline: 2px solid #2447FF; outline-offset: 2px; }
+  .pricing:has(input[value="yearly"]:checked) .tier em { background: var(--yellow); border-color: var(--yellow); color: #090A0C; }
+  .price { margin: 22px 0 4px; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
+  .price small { font-size: 18px; font-weight: 400; letter-spacing: 0; margin-left: 4px; }
+  .billed { margin: 0 0 18px; text-align: center; font-size: 13px; color: #8C8A84; }
+  .billed .y, .pricing:has(input[value="yearly"]:checked) .billed .m { display: none; }
+  .pricing:has(input[value="yearly"]:checked) .billed .y { display: inline; }
+  .pricing button { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: #2447FF; color: #fff; font: 700 16px "Space Grotesk", system-ui, sans-serif; cursor: pointer; }
+
+  /* the usual way: the number just swaps */
+  .swap .v-y, .swap:has(#yearly-swap:checked) .v-m { display: none; }
+  .swap:has(#yearly-swap:checked) .v-y { display: inline; }
+  .swap .price { font-variant-numeric: tabular-nums; line-height: 1; }
+
+  /* ===== the rule (same code as below) ===== */
+  .price { font-variant-numeric: tabular-nums; line-height: 1; }
+
+  .d { display: inline-block; height: 1em; overflow: hidden; vertical-align: bottom; }   /* the window */
+
+  .d > span {                                                     /* the column */
+    display: block;
+    width: 1ch;
+    word-break: break-all;                                        /* one digit per line */
+    --d: var(--m);
+    translate: 0 calc(var(--d) * -1em);
+    transition: translate .6s cubic-bezier(.65, 0, .35, 1);
+  }
+
+  .d + .d > span { transition-delay: 50ms; }                      /* the premium part */
+
+  .pricing:has(#yearly:checked) .d > span { --d: var(--y); }       /* zero JS */
+
+  /* screen readers hear "$48 per month", not "0123456789 0123456789" */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .yr, .pricing:has(#yearly:checked) .mo { display: none; }
+  .pricing:has(#yearly:checked) .yr { display: inline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .d > span { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">One rule · CSS</p>
+  <h1>Your pricing toggle swaps numbers. Premium ones roll.</h1>
+  <p class="lead">Same card, same prices. Flip both toggles to Yearly and back.</p>
+
+  <section class="stage" aria-label="Demo">
+    <figure>
+      <div class="pricing swap">
+        <p class="tier">PRO <em>SAVE 25%</em></p>
+        <fieldset class="billing">
+          <legend>Billing, swap version</legend>
+          <label><input type="radio" name="billing-swap" value="monthly" checked> Monthly</label>
+          <label><input type="radio" name="billing-swap" value="yearly" id="yearly-swap"> Yearly</label>
+        </fieldset>
+        <p class="price"><span class="v-m">$48</span><span class="v-y">$36</span><small>/mo</small></p>
+        <p class="billed"><span class="m">billed monthly</span><span class="y">billed yearly · $432</span></p>
+        <button type="button">Get Pro</button>
+      </div>
+      <figcaption>Swaps</figcaption>
+    </figure>
+    <figure>
+      <div class="pricing">
+        <p class="tier">PRO <em>SAVE 25%</em></p>
+        <fieldset class="billing">
+          <legend>Billing, roll version</legend>
+          <label><input type="radio" name="billing" value="monthly" checked> Monthly</label>
+          <label><input type="radio" name="billing" value="yearly" id="yearly"> Yearly</label>
+        </fieldset>
+        <p class="price">
+          <span class="sr mo">$48 per month</span><span class="sr yr">$36 per month</span>
+          <span aria-hidden="true">$<span class="d" style="--m:4; --y:3"><span>0123456789</span></span><span class="d" style="--m:8; --y:6"><span>0123456789</span></span><small>/mo</small></span>
+        </p>
+        <p class="billed"><span class="m">billed monthly</span><span class="y">billed yearly · $432</span></p>
+        <button type="button">Get Pro</button>
+      </div>
+      <figcaption>Rolls</figcaption>
+    </figure>
+  </section>
+
+  <h2>The code</h2>
+  <pre><code>&lt;div class="pricing"&gt;
+  &lt;fieldset class="billing"&gt;
+    &lt;label&gt;&lt;input type="radio" name="billing" checked&gt; Monthly&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="billing" id="yearly"&gt; Yearly&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;p class="price"&gt;
+    &lt;span class="sr mo"&gt;$48 per month&lt;/span&gt;&lt;span class="sr yr"&gt;$36 per month&lt;/span&gt;
+    &lt;span aria-hidden="true"&gt;$&lt;span class="d" style="--m:4; --y:3"&gt;&lt;span&gt;0123456789&lt;/span&gt;&lt;/span&gt;&lt;span class="d" style="--m:8; --y:6"&gt;&lt;span&gt;0123456789&lt;/span&gt;&lt;/span&gt;&lt;small&gt;/mo&lt;/small&gt;&lt;/span&gt;
+  &lt;/p&gt;
+&lt;/div&gt;</code></pre>
+  <pre><code>.price { font-variant-numeric: tabular-nums; line-height: 1; }
+
+.d { display: inline-block; height: 1em; overflow: hidden; vertical-align: bottom; }   /* the window */
+
+.d &gt; span {                                   /* the column */
+  display: block;
+  width: 1ch;
+  word-break: break-all;                      /* one digit per line */
+  --d: var(--m);
+  translate: 0 calc(var(--d) * -1em);
+  transition: translate .6s cubic-bezier(.65, 0, .35, 1);
+}
+
+.d + .d &gt; span { transition-delay: 50ms; }    /* the premium part */
+
+.pricing:has(#yearly:checked) .d &gt; span { --d: var(--y); }   /* zero JS */
+
+/* screen readers hear "$48 per month", not "0123456789 0123456789" */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.yr, .pricing:has(#yearly:checked) .mo { display: none; }
+.pricing:has(#yearly:checked) .yr { display: inline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .d &gt; span { transition: none; }
+}</code></pre>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Every digit is a column.</strong> Each digit is a span holding <code>0123456789</code>. <code>width: 1ch</code> plus <code>word-break: break-all</code> puts one digit per line, and <code>tabular-nums</code> makes every digit the same width.</li>
+    <li><strong>A window one digit tall.</strong> The wrapper <code>.d</code> is <code>1em</code> tall with <code>overflow: hidden</code>, so you only see one line. <code>vertical-align: bottom</code> keeps it level with the <code>$</code>.</li>
+    <li><strong>One line moves it.</strong> <code>translate: 0 calc(var(--d) * -1em)</code> slides the column up by one line per digit: <code>--d: 4</code> shows the 4.</li>
+    <li><strong>Zero JavaScript.</strong> Each digit stores its monthly and yearly value (<code>--m</code>, <code>--y</code>). When Yearly is checked, <code>:has(#yearly:checked)</code> swaps <code>--d</code> and the transition rolls it.</li>
+    <li><strong>The premium part.</strong> The second digit starts 50ms later, so the number rolls like a counter instead of moving as one block.</li>
+    <li><strong>Accessible.</strong> The columns are <code>aria-hidden</code>; screen readers get the real price from the hidden <code>.sr</code> text. With reduced motion the digits change without rolling.</li>
+  </ol>
+</main>
+<footer>One CSS rule at a time · follow <a href="https://www.instagram.com/thenotorious.rgb/">@thenotorious.rgb</a></footer>
+</body>
+</html>
