@@ -4,6 +4,7 @@ One CSS rule at a time, from the One rule series on [@thenotorious.rgb](https://
 
 **Open it:** https://nibacode.github.io/one-rule/
 
+- [Sliding Monthly / Yearly tabs](https://nibacode.github.io/one-rule/segmented/): `:has()`, `translate: 100%`, real radio buttons
 - [Confetti button, no JavaScript](https://nibacode.github.io/one-rule/confetti/): `random()`, `:has()`, 110 pieces
 - [Pricing toggle that rolls](https://nibacode.github.io/one-rule/price-roll/): `:has()`, `translate`, `1ch` + `word-break`, zero JS
 - [Premium button](https://nibacode.github.io/one-rule/premium-button/): 4 `box-shadow`s, 2 of them are light, editable live

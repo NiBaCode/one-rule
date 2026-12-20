@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding Monthly / Yearly tabs in CSS · One rule · The Notorious RGB</title>
+<meta name="description" content="Segmented control like Apple’s: two CSS rules move the pill and make it glide. Real radio buttons, keyboard ready, no JavaScript. Copy the code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --void: #090A0C; --panel: #15161A; --line: #2B2C32; --bone: #EEE9DF; --silver: #A3A3A3; --yellow: #FFB000; --red: #FF003C; --blue: #2447FF; }
+  * { box-sizing: border-box; }
+  html { background: var(--void); color-scheme: dark; overflow-x: clip; }
+  body { margin: 0; min-height: 100vh; color: var(--bone); background: var(--void); overflow-x: clip; font: 400 17px/1.5 "Space Grotesk", system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 36px 20px 0; }
+  .kicker { margin: 0 0 6px; color: var(--yellow); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(38px, 10vw, 60px); line-height: 1.02; letter-spacing: -0.02em; }
+  .lead { margin: 10px 0 0; color: var(--silver); font-size: 19px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 0; }
+  button { font: 500 16px "Space Grotesk", sans-serif; color: var(--bone); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+  button:hover { border-color: var(--silver); }
+  button[aria-pressed=true] { border-color: var(--yellow); color: var(--yellow); }
+  button.main { background: var(--yellow); color: var(--void); border-color: var(--yellow); font-weight: 700; }
+  pre { margin: 0; padding: 20px; border-radius: 18px; background: var(--panel); overflow-x: auto; font: 400 14.5px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--bone); }
+  .code-head { display: flex; justify-content: space-between; align-items: center; margin: 48px 0 12px; gap: 12px; }
+  .code-head h2 { margin: 0; font-size: 22px; }
+  li { overflow-wrap: anywhere; }
+  ol { padding-left: 22px; color: var(--silver); } ol strong, ol code { color: var(--bone); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
+  .note { color: var(--silver); font-size: 15px; }
+  .catch { margin: 28px 0 0; padding: 16px 20px; border-radius: 16px; border: 1px solid var(--yellow); color: var(--bone); }
+  .catch b { color: var(--yellow); }
+  footer { max-width: 680px; margin: 56px auto 0; padding: 24px 20px 40px; border-top: 1px solid var(--line); color: var(--silver); font-size: 15px; }
+  footer a, .note a { color: var(--yellow); }
+
+  /* the demo card (only the look, not needed for the effect) */
+  .app { margin: 28px 0 0; padding: 30px 20px 34px; border-radius: 28px; background: #EEE9DF; color: #15161A; text-align: center; }
+  .app .seg { font-weight: 600; font-size: 18px; line-height: 1.3; }
+  .app label { cursor: pointer; }
+  .price { margin: 26px 0 0; font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .price small { font-size: 20px; font-weight: 500; letter-spacing: 0; color: #5C5D64; }
+  .bill { margin: 8px 0 0; font-size: 15px; color: #5C5D64; }
+  .y, .app:has([value=yearly]:checked) .m { display: none; } .app:has([value=yearly]:checked) .y { display: inline; }
+  .slow .seg::before, .slow .seg label { transition-duration: 1.5s; }
+  .snap .seg::before, .snap .seg label { transition: none; }
+
+  /* ===== the segmented control: this is the part to copy ===== */
+  .seg {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    position: relative; margin: 0; border: 0;
+    padding: 4px; border-radius: 14px;
+    background: #1a1b1f;
+    box-shadow: inset 0 1px 3px #000c; }
+  .seg::before {
+    content: ""; position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc(50% - 4px);
+    border-radius: 10px; background: #eee9df;
+    box-shadow: 0 1px 3px #0008;
+    transition: translate .3s
+      cubic-bezier(.65, 0, .35, 1); }
+  .seg:has([value=yearly]:checked)::before {
+    translate: 100%; }
+  .seg label {
+    position: relative; padding: 10px 22px;
+    text-align: center; color: #8a8d94;
+    transition: color .3s
+      cubic-bezier(.65, 0, .35, 1); }
+  .seg label:has(:checked) { color: #090a0c; }
+  .seg input {
+    position: absolute; inset: 0;
+    margin: 0; opacity: 0; }
+  .seg:has(:focus-visible) {
+    outline: 2px solid #ffb000;
+    outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .seg::before,
+    .seg label { transition: none; } }
+  /* ===== end ===== */
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">One rule · CSS</p>
+  <h1>Sliding tabs, two CSS lines</h1>
+  <p class="lead">The Monthly / Yearly switch, inspired by Apple’s segmented control. One rule moves the pill, one makes it glide. No JavaScript.</p>
+
+  <section class="app" id="app" aria-label="Demo: a pricing card">
+    <fieldset class="seg" aria-label="Billing">
+      <label><input type="radio" name="billing" value="monthly" checked> Monthly</label>
+      <label><input type="radio" name="billing" value="yearly"> Yearly</label>
+    </fieldset>
+    <p class="price"><span class="m">€24</span><span class="y">€19</span><small> /mo</small></p>
+    <p class="bill"><span class="m">billed monthly</span><span class="y">billed yearly</span></p>
+  </section>
+  <div class="tools">
+    <button type="button" id="slow" aria-pressed="false">Slow it down 5×</button>
+    <button type="button" id="snap" aria-pressed="false">Remove line two</button>
+  </div>
+
+  <div class="code-head"><h2>The code</h2><button class="main" type="button" id="copy">Copy the code</button></div>
+<pre id="code"><code>&lt;fieldset class="seg" aria-label="Billing"&gt;
+  &lt;label&gt;&lt;input type="radio" name="billing" value="monthly" checked&gt; Monthly&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="billing" value="yearly"&gt; Yearly&lt;/label&gt;
+&lt;/fieldset&gt;
+
+&lt;style&gt;
+.seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  position: relative; margin: 0; border: 0;
+  padding: 4px; border-radius: 14px;
+  background: #1a1b1f;
+  box-shadow: inset 0 1px 3px #000c; }
+.seg::before {
+  content: ""; position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 10px; background: #eee9df;
+  box-shadow: 0 1px 3px #0008;
+  transition: translate .3s
+    cubic-bezier(.65, 0, .35, 1); }
+.seg:has([value=yearly]:checked)::before {
+  translate: 100%; }
+.seg label {
+  position: relative; padding: 10px 22px;
+  text-align: center; color: #8a8d94;
+  transition: color .3s
+    cubic-bezier(.65, 0, .35, 1); }
+.seg label:has(:checked) { color: #090a0c; }
+.seg input {
+  position: absolute; inset: 0;
+  margin: 0; opacity: 0; }
+.seg:has(:focus-visible) {
+  outline: 2px solid #ffb000;
+  outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .seg::before,
+  .seg label { transition: none; } }
+&lt;/style&gt;</code></pre>
+
+  <h2 style="margin:40px 0 8px;font-size:22px">How it works</h2>
+  <ol>
+    <li>Under the skin they are <strong>two real radio buttons</strong>. The inputs are invisible but still there, so Tab, the arrow keys and screen readers work for free.</li>
+    <li>The pill is the <strong><code>::before</code></strong> of the group. It is exactly one column wide: <code>calc(50% - 4px)</code>, where 4px is the padding.</li>
+    <li><strong>Equal columns</strong> come from <code>grid-auto-columns: 1fr</code>. Without it each column is as wide as its word, and one pill can’t fit both.</li>
+    <li><strong>Line one:</strong> <code>.seg:has([value=yearly]:checked)::before { translate: 100%; }</code>. A percentage in <code>translate</code> is measured on the pill itself, so 100% is exactly one column.</li>
+    <li><strong>Line two:</strong> <code>transition: translate .3s cubic-bezier(.65, 0, .35, 1)</code>. Slow start, fast middle, slow end. Take it away and the pill still moves, but it snaps. Try the button above.</li>
+    <li><strong>Round corners that match:</strong> the track is 14px, the padding is 4px, so the pill is 14 − 4 = 10px.</li>
+  </ol>
+  <p class="catch"><b>Three options?</b> Set the pill to <code>calc((100% - 8px) / 3)</code>, then give the third one <code>translate: 200%</code>.</p>
+  <p class="note">Support: <code>:has()</code> works in Chrome and Edge 105+, Safari 15.4+ and Firefox 121+. In older browsers the radios still work, the pill just stays on the first option.</p>
+  <p class="note">Accessible: with <code>prefers-reduced-motion</code> the pill still switches, just without the slide. Not affiliated with Apple.</p>
+</main>
+<footer>Made by The Notorious RGB. <a href="https://www.instagram.com/thenotorious.rgb/">Follow for the next rule</a> · <a href="../">All the rules</a></footer>
+<script>
+  // Only for the demo buttons and the copy box: the control itself needs no script.
+  const app = document.getElementById("app");
+  for (const id of ["slow", "snap"]) document.getElementById(id).onclick = e => e.target.setAttribute("aria-pressed", app.classList.toggle(id));
+  document.getElementById("copy").onclick = async e => {
+    try { await navigator.clipboard.writeText(document.getElementById("code").innerText); e.target.textContent = "Copied"; }
+    catch { e.target.textContent = "Select and copy"; }
+    setTimeout(() => e.target.textContent = "Copy the code", 1600);
+  };
+</script>
+</body>
+</html>
