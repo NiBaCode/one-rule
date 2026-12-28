@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A title that survives any photo, in CSS · One rule · The Notorious RGB</title>
+<meta name="description" content="mix-blend-mode: difference flips every letter against the photo behind it. Live demo, the grey photo that breaks it, the fix, and the code to copy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --void: #090A0C; --panel: #15161A; --line: #2B2C32; --bone: #EEE9DF; --silver: #A3A3A3; --yellow: #FFB000; --red: #FF003C; --blue: #2447FF; }
+  * { box-sizing: border-box; }
+  html { background: var(--void); color-scheme: dark; overflow-x: clip; }
+  body { margin: 0; min-height: 100vh; color: var(--bone); background: var(--void); overflow-x: clip; font: 400 17px/1.5 "Space Grotesk", system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 36px 20px 0; }
+  .kicker { margin: 0 0 6px; color: var(--yellow); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(38px, 10vw, 60px); line-height: 1.02; letter-spacing: -0.02em; }
+  .lead { margin: 10px 0 0; color: var(--silver); font-size: 19px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 0; }
+  button { font: 500 16px "Space Grotesk", sans-serif; color: var(--bone); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+  button:hover { border-color: var(--silver); }
+  button[aria-pressed=true] { border-color: var(--yellow); color: var(--yellow); }
+  button.main { background: var(--yellow); color: var(--void); border-color: var(--yellow); font-weight: 700; }
+  pre { margin: 0; padding: 20px; border-radius: 18px; background: var(--panel); overflow-x: auto; font: 400 14.5px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--bone); }
+  .code-head { display: flex; justify-content: space-between; align-items: center; margin: 48px 0 12px; gap: 12px; }
+  .code-head h2 { margin: 0; font-size: 22px; }
+  li { overflow-wrap: anywhere; }
+  ol { padding-left: 22px; color: var(--silver); } ol strong, ol code { color: var(--bone); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
+  .note { color: var(--silver); font-size: 15px; }
+  .catch { margin: 28px 0 0; padding: 16px 20px; border-radius: 16px; border: 1px solid var(--yellow); color: var(--bone); }
+  .catch b { color: var(--yellow); }
+  footer { max-width: 680px; margin: 56px auto 0; padding: 24px 20px 40px; border-top: 1px solid var(--line); color: var(--silver); font-size: 15px; }
+  footer a, .note a { color: var(--yellow); }
+
+  /* the demo hero (only the look, not needed for the effect) */
+  .demo { margin: 28px 0 0; height: clamp(480px, 128vw, 720px); border-radius: 28px; overflow: hidden; background: var(--photo, url(photos/white.webp)) center bottom / auto 78% no-repeat, var(--bg, linear-gradient(#FAF8F4, #ECE8E0)); }
+  .demo h1 { padding-top: 34px; text-align: center; font-size: clamp(100px, 31vw, 200px); line-height: .82; letter-spacing: -.06em; }
+  .demo.off h1 { mix-blend-mode: normal; }
+  .status { margin: 14px 0 0; text-align: center; color: var(--silver); font-size: 16px; min-height: 48px; }
+  .dot { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; border: 1px solid #fff5; background: var(--c); }
+  button:disabled { opacity: .4; cursor: default; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+
+  /* ===== the rule: this is the part to copy ===== */
+  .hero {
+    isolation: isolate; }
+  .hero h1 {
+    color: white;
+    mix-blend-mode: difference; }
+  /* only on mid-grey photos */
+  .hero.grey {
+    box-shadow: inset 0 0 0 100vmax
+      rgb(0 0 0 / .6); }
+  /* ===== end ===== */
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">One rule · CSS</p>
+  <h1>Your title survives any photo swap</h1>
+  <p class="lead">One line flips every letter against whatever is behind it. A mid-grey photo breaks it, and the fix is one more line.</p>
+
+  <section class="demo hero" id="demo" aria-label="Demo: a dog salon hero"><h1 aria-hidden="true">GOOD<br>BOY</h1></section>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div class="tools" id="photos" role="group" aria-label="Change the photo"></div>
+  <div class="tools">
+    <button type="button" id="off" aria-pressed="false">Remove the rule</button>
+    <button type="button" id="fix" aria-pressed="false" disabled>Add the dark overlay</button>
+  </div>
+
+  <div class="code-head"><h2>The code</h2><button class="main" type="button" id="copy">Copy the code</button></div>
+<pre id="code"><code>&lt;section class="hero"&gt;
+  &lt;h1&gt;GOOD BOY&lt;/h1&gt;
+&lt;/section&gt;
+
+&lt;style&gt;
+.hero {
+  min-height: 100svh;
+  background: url(photo.jpg) center / cover;
+  isolation: isolate; }
+.hero h1 {
+  margin: 0;
+  font-size: clamp(64px, 20vw, 320px);
+  line-height: .85;
+  color: white;
+  mix-blend-mode: difference; }
+
+/* only on mid-grey photos: class="hero grey" */
+.hero.grey {
+  box-shadow: inset 0 0 0 100vmax
+    rgb(0 0 0 / .6); }
+&lt;/style&gt;</code></pre>
+
+  <h2 style="margin:40px 0 8px;font-size:22px">How it works</h2>
+  <ol>
+    <li><strong><code>mix-blend-mode: difference</code></strong> subtracts the photo from the text color, channel by channel. White is 255, so each letter becomes 255 minus the photo: the opposite color.</li>
+    <li><strong><code>color: white</code></strong> matters. With white text, black stays white, blue turns gold and red turns mint. Any other color gives a weaker flip.</li>
+    <li><strong><code>isolation: isolate</code></strong> goes on the hero, so the title blends with its own photo and nothing else on the page.</li>
+    <li><strong>Why grey breaks it:</strong> mid-grey is 128, and 255 − 128 = 127. The title gets the same grey as the photo and disappears. Contrast drops to about 1:1.</li>
+    <li><strong>The fix:</strong> a black overlay at 60% between the photo and the title. The grey gets darker, the letters get lighter, and contrast goes back to about 8:1.</li>
+  </ol>
+  <p class="catch"><b>Not on every photo.</b> On a white photo the same overlay creates the grey you are trying to avoid. Add the <code>grey</code> class only where the title fades.</p>
+
+  <h2 style="margin:40px 0 8px;font-size:22px">If the title stays plain white</h2>
+  <ol>
+    <li>Something wraps the title and cuts it off from the photo. Check the elements between <code>.hero</code> and the <code>h1</code> for <code>transform</code>, <code>opacity</code> below 1, <code>will-change: transform</code>, <code>isolation</code>, or <code>position</code> with a <code>z-index</code>.</li>
+    <li>Animating the title? Animate the <code>h1</code> itself, not a wrapper around it.</li>
+    <li>Using an <code>&lt;img&gt;</code> instead of a CSS background? The overlay above won’t cover it. Put a dark element between the image and the title instead.</li>
+  </ol>
+  <p class="note"><strong>Big titles only.</strong> On strong blue and red the contrast is about 3.4:1: fine for a headline, too low for small text. Photos full of mid-tones are a weak case too, so check yours before you ship it.</p>
+  <p class="note">Tested in Chromium and WebKit (Safari’s engine), with the same result.</p>
+</main>
+<footer>Made by The Notorious RGB. <a href="https://www.instagram.com/thenotorious.rgb/">Follow for the next rule</a> · <a href="../">All the rules</a></footer>
+<script>
+  // Only for the demo buttons and the copy box: the effect itself needs no script.
+  const $ = id => document.getElementById(id), demo = $("demo");
+  const P = {
+    white: ["White", "#FAF8F4", "#ECE8E0", "White wall: the letters turn black."],
+    black: ["Black", "#0E0F12", "#1C1D21", "Black: the letters stay white."],
+    blue: ["Blue", "#2447FF", "#1C3AE1", "Blue: the letters turn gold."],
+    red: ["Red", "#FF003C", "#E10032", "Red: the letters turn mint."],
+    pink: ["Pink", "#FFBECD", "#FAA5B9", "Pink: the letters turn dark green."],
+    grey: ["Grey", "#808081", "#767678", "Mid-grey: title gone. Try the dark overlay."] };
+  let now = "white";
+  const press = (b, on) => b.setAttribute("aria-pressed", on);
+  const draw = () => {
+    const [, a, b, text] = P[now], off = $("off").getAttribute("aria-pressed") === "true", fix = demo.classList.contains("grey");
+    demo.style.setProperty("--photo", `url(photos/${now}.webp)`); demo.style.setProperty("--bg", `linear-gradient(${a}, ${b})`);
+    demo.classList.toggle("off", off);
+    $("fix").disabled = now !== "grey"; press($("fix"), fix);
+    for (const x of $("photos").children) press(x, x.dataset.p === now);
+    $("status").textContent = off ? "Plain white text, no rule." : fix ? "Dark overlay on: the title is back." : text;
+  };
+  for (const k in P) {
+    const x = document.createElement("button"); x.type = "button"; x.dataset.p = k; x.innerHTML = `<i class="dot" style="--c:${P[k][1]}"></i>${P[k][0]}`;
+    x.onclick = () => { now = k; demo.classList.remove("grey"); draw(); }; $("photos").append(x); new Image().src = `photos/${k}.webp`;
+  }
+  $("off").onclick = e => { press(e.target, e.target.getAttribute("aria-pressed") !== "true"); draw(); };
+  $("fix").onclick = () => { demo.classList.toggle("grey"); draw(); };
+  draw();
+  document.getElementById("copy").onclick = async e => {
+    try { await navigator.clipboard.writeText(document.getElementById("code").innerText); e.target.textContent = "Copied"; }
+    catch { e.target.textContent = "Select and copy"; }
+    setTimeout(() => e.target.textContent = "Copy the code", 1600);
+  };
+</script>
+</body>
+</html>
